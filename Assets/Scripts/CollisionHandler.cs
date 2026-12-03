@@ -4,9 +4,24 @@ using UnityEngine.SceneManagement;
 
 public class CollisionHandler : MonoBehaviour
 {
-    [SerializeField] float levelLoadDelay=2f;
+    [SerializeField] float levelLoadDelay = 2f;
+    [SerializeField] AudioClip successAudio;
+    [SerializeField] AudioClip crashAudio;
+    [SerializeField] ParticleSystem successParticle;
+    [SerializeField] ParticleSystem crashParticle;
+
+    AudioSource audioSource;
+    bool isControllable = true;
+    void Awake()
+    {
+        isControllable = true;
+        audioSource = GetComponent<AudioSource>();
+    }
     void OnCollisionEnter(Collision collision)
     {
+        if (!isControllable)
+            return;
+
         switch (collision.gameObject.tag)
         {
             case "Friendly":
@@ -23,13 +38,21 @@ public class CollisionHandler : MonoBehaviour
 
     void StartSuccessSequence()
     {
-        GetComponent<Movement>().enabled=false;
+        isControllable = false;
+        audioSource.Stop();
+        audioSource.PlayOneShot(successAudio);
+        successParticle.Play();
+        GetComponent<Movement>().enabled = false;
         Invoke("LoadNextLevel", levelLoadDelay);
     }
 
     void StartCrashSequence()
     {
-        GetComponent<Movement>().enabled=false;
+        isControllable = false;
+        audioSource.Stop();
+        audioSource.PlayOneShot(crashAudio);
+        crashParticle.Play();
+        GetComponent<Movement>().enabled = false;
         Invoke("ReloadLevel", levelLoadDelay);
     }
 
@@ -47,4 +70,6 @@ public class CollisionHandler : MonoBehaviour
             nextScene = 0;
         SceneManager.LoadScene(nextScene);
     }
+
+    
 }
