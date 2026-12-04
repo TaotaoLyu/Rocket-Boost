@@ -37,22 +37,32 @@ public class Movement : MonoBehaviour
     {
         if (thrust.IsPressed())
         {
-            // rigidbody.AddRelativeForce(0,1,0);
-            rigidbody.AddRelativeForce(Vector3.up * thrustStrength * Time.fixedDeltaTime);
-            if (!audioSource.isPlaying)
-                // audioSource.Play();
-                audioSource.PlayOneShot(mainEngineAudio);
-            if (!mainBoosterParticle.isPlaying)
-                mainBoosterParticle.Play();
+            StartThrusting();
         }
         else
         {
-            if (audioSource.isPlaying)
-                audioSource.Stop();
-            if (mainBoosterParticle.isPlaying)
-                mainBoosterParticle.Stop();
+            StopThrusting();
         }
     }
+    void StartThrusting()
+    {
+        // rigidbody.AddRelativeForce(0,1,0);
+        rigidbody.AddRelativeForce(Vector3.up * thrustStrength * Time.fixedDeltaTime);
+        if (!audioSource.isPlaying)
+            // audioSource.Play();
+            audioSource.PlayOneShot(mainEngineAudio);
+        if (!mainBoosterParticle.isPlaying)
+            mainBoosterParticle.Play();
+    }
+    void StopThrusting()
+    {
+        if (audioSource.isPlaying)
+            audioSource.Stop();
+        if (mainBoosterParticle.isPlaying)
+            mainBoosterParticle.Stop();
+    }
+
+
 
     void ProcessRotate()
     {
@@ -60,43 +70,53 @@ public class Movement : MonoBehaviour
 
         if (rotationInput == 0f)
         {
-            if (leftBoosterParticle.isPlaying)
-                leftBoosterParticle.Stop();
-            if (rightBoosterParticle.isPlaying)
-                rightBoosterParticle.Stop();
+            StopRotating();
             return;
         }
         else if (rotationInput < 0)
         {
-            if (leftBoosterParticle.isPlaying)
-                leftBoosterParticle.Stop();
-            if (!rightBoosterParticle.isPlaying)
-                rightBoosterParticle.Play();
+            RotateRight();
         }
         else if (rotationInput > 0)
         {
-            if (rightBoosterParticle.isPlaying)
-                rightBoosterParticle.Stop();
-            if (!leftBoosterParticle.isPlaying)
-                leftBoosterParticle.Play();
+            RotateLeft();
         }
 
+        ApplyRotation(rotationInput);
+
+    }
+
+
+
+    void StopRotating()
+    {
+        if (leftBoosterParticle.isPlaying)
+            leftBoosterParticle.Stop();
+        if (rightBoosterParticle.isPlaying)
+            rightBoosterParticle.Stop();
+    }
+
+    void RotateRight()
+    {
+        if (leftBoosterParticle.isPlaying)
+            leftBoosterParticle.Stop();
+        if (!rightBoosterParticle.isPlaying)
+            rightBoosterParticle.Play();
+    }
+    void RotateLeft()
+    {
+        if (rightBoosterParticle.isPlaying)
+            rightBoosterParticle.Stop();
+        if (!leftBoosterParticle.isPlaying)
+            leftBoosterParticle.Play();
+    }
+    void ApplyRotation(float rotationInput)
+    {
         float angle = -rotationInput * rotateStrength * Time.fixedDeltaTime;
         Quaternion deltaRotation = Quaternion.Euler(0, 0, angle);
 
         rigidbody.MoveRotation(rigidbody.rotation * deltaRotation);
-        // Debug.Log($"rotation {rotationInput}");
-        // if(rotationInput<0)
-        // {
-        //     transform.Rotate(Vector3.forward*100);
-        // }
-        // else if(rotationInput>0)
-        // {
-        //     transform.Rotate(-Vector3.forward);
-        // }
-
     }
-
     void OnDisable()
     {
         if (leftBoosterParticle.isPlaying)
@@ -106,4 +126,5 @@ public class Movement : MonoBehaviour
         if (mainBoosterParticle.isPlaying)
             mainBoosterParticle.Stop();
     }
+
 }

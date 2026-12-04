@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 public class CollisionHandler : MonoBehaviour
@@ -12,14 +13,36 @@ public class CollisionHandler : MonoBehaviour
 
     AudioSource audioSource;
     bool isControllable = true;
+    bool isCollidable=true;
     void Awake()
     {
         isControllable = true;
         audioSource = GetComponent<AudioSource>();
     }
+
+    void Update() 
+    {
+        RepondDebugKeys();
+    }
+
+    void RepondDebugKeys()
+    {
+        if(Keyboard.current.lKey.wasPressedThisFrame)
+        {
+            LoadNextLevel();
+        }
+        else if(Keyboard.current.cKey.wasPressedThisFrame)
+        // else if(Keyboard.current.cKey.isPressed)
+        {
+            isCollidable=!isCollidable;
+            Debug.Log("C key was pressed");
+        }
+
+
+    }
     void OnCollisionEnter(Collision collision)
     {
-        if (!isControllable)
+        if (!isControllable || !isCollidable)
             return;
 
         switch (collision.gameObject.tag)
